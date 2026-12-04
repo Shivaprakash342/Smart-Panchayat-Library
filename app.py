@@ -56,6 +56,7 @@ def init_db():
                      (username, generate_password_hash(password)))
     conn.commit()
     conn.close()
+    init_db()
 
 def admin_required(fn):
     @wraps(fn)
@@ -238,5 +239,4 @@ def history():
     return render_template("history.html", rows=rows)
 
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True)
+    app.run(debug=False)
