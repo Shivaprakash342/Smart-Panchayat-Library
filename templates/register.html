@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Student Registration{% endblock %}{% block content %}
+<div class="panel narrow"><span class="eyebrow">JOIN THE LIBRARY</span><h1>Student Registration</h1><p>Enter your details to register with the library.</p><form method="post">
+<label>Student name<input name="name" required maxlength="100"></label>
+<label>Register number<input name="register_no" required maxlength="50"></label>
+<label>Mobile number<input name="mobile" required inputmode="tel" maxlength="20"></label>
+<label>Address<textarea name="address" required rows="3" maxlength="300"></textarea></label>
+<button class="btn">Submit Registration</button></form></div>{% endblock %}

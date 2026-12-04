@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Book Collection{% endblock %}{% block content %}
+<div class="pagehead"><div><span class="eyebrow">LIBRARY COLLECTION</span><h1>Explore Books</h1><p>Browse the books currently listed in the library.</p></div></div>
+<div class="search"><input id="filter" placeholder="Search by book name, author or Book ID..." oninput="filterBooks()"></div>
+<div class="bookgrid" id="bookgrid">{% for b in books %}<article class="bookcard"><div class="bookicon">📖</div><div><h3>{{ b.name }}</h3><p>by {{ b.author }}</p><small>Book ID: {{ b.book_id }}</small><div class="availability">{{ b.available_qty }} available / {{ b.total_qty }} total</div></div></article>{% else %}<div class="empty">No books have been added yet.</div>{% endfor %}</div>
+<script>function filterBooks(){let q=document.getElementById('filter').value.toLowerCase();document.querySelectorAll('.bookcard').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'':'none')}</script>{% endblock %}

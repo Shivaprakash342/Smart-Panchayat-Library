@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><div><span class="eyebrow">COMMUNITY KNOWLEDGE • LEARNING • GROWTH</span><h1>Welcome to the<br><em>Smart Panchayat Library</em></h1><p>A community space to discover books, support learning and make library services easier for everyone.</p><div class="actions"><a class="btn" href="{{ url_for('books') }}">Explore Books</a><a class="btn secondary" href="{{ url_for('register') }}">Register as Student</a></div></div><div class="hero-art">📚<small>Read · Learn · Grow</small></div></section>
+<div class="stats"><div><b>{{ total_books }}</b><span>Total book copies</span></div><div><b>{{ available }}</b><span>Available copies</span></div><div><b>Open</b><span>Community learning</span></div></div>
+<section class="section"><h2>Your neighbourhood library, made simpler.</h2><p>Browse the available collection or register with the library. Library staff can sign in to manage books, student records, issue and return transactions.</p></section>
+{% endblock %}
