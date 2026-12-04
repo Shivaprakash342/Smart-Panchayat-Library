@@ -56,7 +56,7 @@ def init_db():
                      (username, generate_password_hash(password)))
     conn.commit()
     conn.close()
-    init_db()
+init_db()
 
 def admin_required(fn):
     @wraps(fn)
