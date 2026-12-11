@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% block title %}{{ book.name }}{% endblock %}{% block content %}
+<div class="pagehead"><div><span class="eyebrow">READING ROOM</span><h1>{{ book.name }}</h1><p>by {{ book.author }}</p></div>
+<a class="btn" href="{{ url_for('book_pdf', book_pk=book.id, download=1) }}">Download PDF</a></div>
+<div class="readerbar">
+  <button class="btn small" id="prev">&larr; Previous</button>
+  <span>Page <input type="number" id="num" min="1" value="1"> of <span id="count">–</span></span>
+  <button class="btn small" id="next">Next &rarr;</button>
+  <button class="btn small" id="out" aria-label="Zoom out">−</button>
+  <button class="btn small" id="in" aria-label="Zoom in">+</button>
+</div>
+<p id="status">Opening the book…</p>
+<div class="page"><canvas id="canvas"></canvas></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(async function () {
+  const status = document.getElementById('status');
+  const canvas = document.getElementById('canvas');
+  const num = document.getElementById('num');
+  const key = 'page-{{ book.id }}';
+  let pdf, page = 1, zoom = 1, task = null, turn = 0;
+
+  async function show(n) {
+    page = Math.min(Math.max(n || 1, 1), pdf.numPages);
+    num.value = page;
+    try { localStorage.setItem(key, page); } catch (e) {}
+    const mine = ++turn;
+    const p = await pdf.getPage(page);
+    if (mine !== turn) return;
+    if (task) task.cancel();
+    const width = canvas.parentElement.clientWidth;
+    const scale = width / p.getViewport({ scale: 1 }).width * zoom;
+    const view = p.getViewport({ scale: scale });
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = view.width * dpr;
+    canvas.height = view.height * dpr;
+    canvas.style.width = view.width + 'px';
+    canvas.style.height = view.height + 'px';
+    task = p.render({ canvasContext: canvas.getContext('2d'), viewport: view, transform: [dpr, 0, 0, dpr, 0, 0] });
+    task.promise.catch(function () {});
+  }
+
+  try {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    pdf = await pdfjsLib.getDocument({ url: "{{ url_for('book_pdf', book_pk=book.id) }}", isEvalSupported: false }).promise;
+  } catch (e) {
+    status.textContent = 'The book could not be shown here. Please use Download PDF.';
+    return;
+  }
+  status.hidden = true;
+  document.getElementById('count').textContent = pdf.numPages;
+  document.getElementById('prev').onclick = function () { show(page - 1); };
+  document.getElementById('next').onclick = function () { show(page + 1); };
+  document.getElementById('in').onclick = function () { zoom = Math.min(zoom + 0.25, 3); show(page); };
+  document.getElementById('out').onclick = function () { zoom = Math.max(zoom - 0.25, 0.5); show(page); };
+  num.onchange = function () { show(parseInt(num.value, 10)); };
+  let saved = 1;
+  try { saved = parseInt(localStorage.getItem(key), 10) || 1; } catch (e) {}
+  show(saved);
+})();
+</script>{% endblock %}
